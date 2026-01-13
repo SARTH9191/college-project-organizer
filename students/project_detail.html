@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Details</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div class="logo">Student · Project Details</div>
+        <ul class="nav-links">
+          <li><a href="../index.html">Home</a></li>
+         <li data-visible-for="student"><a href="add_project.html">Add Project</a></li>
+         <li data-visible-for="student"><a href="my_projects.html">My Projects</a></li>
+         <li><a href="../public/view_projects.html">Patented</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card" style="padding:16px; margin:14px 0;">
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:space-between;">
+        <div>
+          <h1 class="page-title" id="pageTitle" style="margin:0">Project Details</h1>
+          <div id="metaLine" class="muted" style="font-size:.9rem; margin-top:6px;"></div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="statusChip" class="status-badge status-draft">Status</span>
+          <button class="btn btn-primary" type="button" id="submitBtn" style="display:none">Send to Faculty</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-grid" style="display:grid; grid-template-columns: 2fr 1fr; gap:16px; align-items:start;">
+      <section class="form-section" style="min-height: 100%;">
+        <h3 style="margin-top:0">Edit Information</h3>
+        <form id="edit-form" class="form-grid">
+          <div class="form-group">
+            <label for="title">Title</label>
+            <input id="title" placeholder="Concise, descriptive title" />
+          </div>
+          <div class="form-group">
+            <label for="subject">Subject</label>
+            <input id="subject" placeholder="Course/Subject" />
+          </div>
+          <div class="form-group">
+            <label for="domain">Domain</label>
+            <input id="domain" placeholder="e.g., AI, Web, IoT" />
+          </div>
+          <div class="form-group">
+            <label for="semester">Semester</label>
+            <input id="semester" placeholder="e.g., 5" />
+          </div>
+          <div class="form-group">
+            <label for="year">Year</label>
+            <input id="year" placeholder="e.g., 2025" />
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1">
+            <label for="description">Description</label>
+            <textarea id="description" rows="6" placeholder="Summarize your project, goals, and outcomes"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="github_link">GitHub Link</label>
+            <input id="github_link" placeholder="https://github.com/user/repo" />
+          </div>
+          <div class="form-group">
+            <label for="youtube_link">YouTube Link</label>
+            <input id="youtube_link" placeholder="https://youtu.be/video" />
+          </div>
+
+          <div style="grid-column: 1 / -1; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" type="submit">Save Changes</button>
+            <span class="muted" id="editHint" style="align-self:center; font-size:.9rem;"></span>
+          </div>
+        </form>
+      </section>
+
+      <aside class="form-section">
+        <h3 style="margin-top:0">Guide & Files</h3>
+        <div class="card" style="padding:10px; margin-bottom:12px;">
+          <div class="muted" style="font-size:.9rem;">Assigned Faculty</div>
+          <div id="facultyLine" style="margin-top:4px;">—</div>
+        </div>
+
+        <div class="card" style="padding:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <h4 style="margin:0; font-size:1rem;">Attachments</h4>
+            <small class="muted">Notify faculty on upload</small>
+          </div>
+          <div id="filesList" style="margin-top:8px;"></div>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="file" id="fileInput" multiple />
+            <button class="btn" id="uploadBtn">Upload Files</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/js/auth-guard.js"></script>
+  <script src="/js/profile-menu.js"></script>
+  <script src="/js/premium-ui.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/toast.js"></script>
+  <script>
+    (function(){
+      const token = localStorage.getItem('token');
+      if (!token) { window.location = '/login/student.html'; return; }
+      const qs = new URLSearchParams(window.location.search);
+      const id = qs.get('id');
+      if (!id) { alert('Missing id'); window.location='my_projects.html'; return; }
+
+      const el = (id) => document.getElementById(id);
+      const form = el('edit-form');
+      const submitBtn = el('submitBtn');
+      const filesList = el('filesList');
+      const fileInput = el('fileInput');
+      const uploadBtn = el('uploadBtn');
+      const statusChip = el('statusChip');
+      const pageTitle = el('pageTitle');
+      const metaLine = el('metaLine');
+      const facultyLine = el('facultyLine');
+      const editHint = el('editHint');
+      let project;
+
+      function statusLabel(s){
+        const map = {draft:'Draft', submitted:'Submitted', needs_correction:'Needs Correction', approved:'Approved', patented:'Patented', public:'Public'};
+        return map[String(s)] || s;
+      }
+
+      function setStatusChip(){
+        const s = String(project.status).toLowerCase();
+        let cls = 'status-badge ';
+        if (s==='draft') cls += 'status-draft';
+        else if (s==='submitted') cls += 'status-submitted';
+        else if (s==='needs_correction') cls += 'status-review';
+        else if (s==='approved') cls += 'status-approved';
+        else if (s==='patented') cls += 'status-patented';
+        else if (s==='public') cls += 'status-approved';
+        statusChip.className = cls;
+        statusChip.textContent = statusLabel(project.status);
+      }
+
+      function fillForm(){
+        pageTitle.textContent = project.title || 'Project Details';
+        metaLine.textContent = [
+          project.subject||'',
+          project.domain||'',
+          project.semester?`Sem ${project.semester}`:'',
+          project.year||''
+        ].filter(Boolean).join(' · ');
+        let fac = project.assignedFaculty || null;
+        // Fallbacks: if legacy faculty_name exists or assignedFaculty is not populated
+        if (!fac && project.faculty_name) {
+          facultyLine.textContent = project.faculty_name;
+        } else if (fac && typeof fac === 'object') {
+          facultyLine.textContent = fac.name || fac.email || '—';
+        } else if (!fac && project.faculty_id && typeof project.faculty_id === 'object') {
+          facultyLine.textContent = project.faculty_id.name || project.faculty_id.email || '—';
+        } else {
+          facultyLine.textContent = '—';
+        }
+
+        el('title').value = project.title || '';
+        el('subject').value = project.subject || '';
+        el('domain').value = project.domain || '';
+        el('semester').value = project.semester || '';
+        el('year').value = project.year || '';
+        el('description').value = project.description || '';
+        el('github_link').value = project.github_link || '';
+        el('youtube_link').value = project.youtube_link || '';
+
+        // editing disabled if patented
+        const disabled = String(project.status) === 'patented';
+        Array.from(form.elements).forEach(inp=>{ if (inp.id !== 'submitBtn') inp.disabled = disabled; });
+        // show submit button for draft/needs_correction
+        submitBtn.style.display = ['draft','needs_correction'].includes(String(project.status)) ? '' : 'none';
+        editHint.textContent = (['approved','public'].includes(String(project.status))) ? 'Editing will send it for re-approval upon save.' : '';
+      }
+
+      function renderFiles(){
+        filesList.innerHTML = '';
+        (project.files||[]).forEach(f=>{
+          const row = document.createElement('div');
+          row.style.display = 'flex';
+          row.style.justifyContent = 'space-between';
+          row.style.alignItems = 'center';
+          row.style.padding = '6px 0';
+          const a = document.createElement('a');
+          a.href = f.url || ('/uploads/'+f.filename);
+          a.textContent = f.originalname || f.filename;
+          a.target = '_blank';
+          row.appendChild(a);
+          filesList.appendChild(row);
+        });
+      }
+
+      async function load(){
+        try {
+          const r = await apiJSON(`/api/projects/${id}`);
+          project = r;
+        } catch (e){
+          toast(e?.data?.error || 'Failed to load project', 'error');
+          window.location = 'my_projects.html';
+          return;
+        }
+        setStatusChip();
+        fillForm();
+        renderFiles();
+      }
+
+      form.addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const payload = {
+          title: el('title').value,
+          subject: el('subject').value,
+          domain: el('domain').value,
+          semester: el('semester').value,
+          year: el('year').value,
+          description: el('description').value,
+          github_link: el('github_link').value,
+          youtube_link: el('youtube_link').value
+        };
+        try {
+          const d = await apiJSON(`/api/projects/${id}`, { method:'PUT', body: payload });
+          project = d;
+          toast('Saved successfully','success');
+          setStatusChip();
+        } catch(e){
+          toast(e?.data?.error || 'Failed to save','error');
+          return;
+        }
+        fillForm();
+      });
+
+      submitBtn.addEventListener('click', async ()=>{
+        // Prefer existing assignment; if none, ask for faculty email via prompt
+        let payload = {};
+        if (project.assignedFaculty || project.faculty_id) {
+          const assign = (project.assignedFaculty && (project.assignedFaculty._id || project.assignedFaculty)) || project.faculty_id;
+          payload.assignedFaculty = assign;
+        } else {
+          const email = prompt('Enter your faculty email (@vit.edu) to route this for approval:');
+          if (!email) return;
+          payload.faculty_email = email;
+        }
+        try {
+          const d = await apiJSON(`/api/projects/${id}/submit`, { method:'POST', body: payload });
+          project = d;
+          toast('Submitted to faculty','success');
+          setStatusChip();
+        } catch(e){
+          toast(e?.data?.error || 'Failed to submit','error');
+          return;
+        }
+        fillForm();
+      });
+
+      uploadBtn.addEventListener('click', async ()=>{
+        const fd = new FormData();
+        const files = fileInput.files || [];
+        if (!files.length){ toast('Choose files first','warn'); return; }
+        for (let i=0;i<files.length;i++) fd.append('files', files[i]);
+        try {
+          const r = await apiFetch(`/api/projects/${id}/files`,{ method:'POST', body: fd });
+          const d = await r.json();
+          if (!r.ok) throw { data: d };
+          project = d;
+          renderFiles();
+          toast('Files uploaded and faculty notified','success');
+        } catch(e){
+          toast(e?.data?.error || 'Upload failed','error');
+        }
+      });
+
+      load();
+    })();
+  </script>
+  <script src="/js/premium-ui.js"></script>
+</body>
+</html>

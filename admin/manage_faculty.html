@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Faculty - Admin Panel</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    .admin-header {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-neon) 100%);
+      color: var(--text);
+      padding: 2rem 0;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--stroke);
+    }
+    
+    .admin-title {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 0;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #02060d;
+    }
+    
+    .admin-subtitle {
+      margin: 0.5rem 0 0 0;
+      opacity: 0.8;
+      font-size: 1.1rem;
+      color: #02060d;
+    }
+    
+    .dashboard-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    
+    .admin-stat-card {
+      background: var(--glass);
+      border: 1px solid var(--stroke);
+      padding: 1.5rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+      border-left: 4px solid var(--accent);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      text-align: center;
+    }
+    
+    .admin-stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 45px rgba(37,177,255,0.22);
+    }
+    
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+    }
+    
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0.5rem 0 0 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0;
+      color: var(--text);
+    }
+    
+    .enhanced-form {
+      background: var(--glass);
+      border: 1px solid var(--stroke);
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+      margin-bottom: 3rem;
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .form-group {
+      position: relative;
+    }
+    
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--stroke);
+      border-radius: 12px;
+      font-size: 1rem;
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 177, 255, 0.18);
+    }
+    
+    .form-input.error {
+      border-color: #ff3d71;
+      box-shadow: 0 0 0 3px rgba(255, 61, 113, 0.18);
+    }
+    
+    .form-input.success {
+      border-color: #0bd18a;
+      box-shadow: 0 0 0 3px rgba(11, 209, 138, 0.18);
+    }
+    
+    .form-input::placeholder {
+      color: var(--muted);
+    }
+    
+    .input-icon {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .search-filter-bar {
+      background: var(--glass);
+      border: 1px solid var(--stroke);
+      padding: 1.5rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .search-input {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+    
+    .search-input input {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 3rem;
+      border: 1px solid var(--stroke);
+      border-radius: 25px;
+      font-size: 1rem;
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+    }
+    
+    .search-input .fa-search {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+    }
+    
+    .filter-select {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--stroke);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    
+    .faculty-table-container {
+      background: var(--glass);
+      border: 1px solid var(--stroke);
+      border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+      overflow: hidden;
+    }
+    
+    .enhanced-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .enhanced-table thead {
+      background: rgba(255,255,255,0.06);
+      border-bottom: 1px solid var(--stroke);
+    }
+    
+    .enhanced-table th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 1px solid var(--stroke);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .enhanced-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--stroke);
+      vertical-align: middle;
+      color: var(--text);
+    }
+    
+    .enhanced-table tbody tr:hover {
+      background-color: rgba(255,255,255,0.03);
+    }
+    
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .status-active {
+      background-color: rgba(11, 209, 138, 0.2);
+      color: #0bd18a;
+      border: 1px solid rgba(11, 209, 138, 0.3);
+    }
+    
+    .status-inactive {
+      background-color: rgba(255, 61, 113, 0.2);
+      color: #ff3d71;
+      border: 1px solid rgba(255, 61, 113, 0.3);
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .btn-sm {
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    
+    .btn-edit {
+      background-color: #17a2b8;
+      color: white;
+    }
+    
+    .btn-edit:hover {
+      background-color: #138496;
+      transform: translateY(-1px);
+    }
+    
+    .btn-delete {
+      background-color: #dc3545;
+      color: white;
+    }
+    
+    .btn-delete:hover {
+      background-color: #c82333;
+      transform: translateY(-1px);
+    }
+    
+    .btn-toggle {
+      background-color: #6c757d;
+      color: white;
+    }
+    
+    .btn-toggle:hover {
+      background-color: #545b62;
+      transform: translateY(-1px);
+    }
+    
+    .alert {
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 500;
+    }
+    
+    .alert-success {
+      background-color: rgba(11, 209, 138, 0.1);
+      color: #0bd18a;
+      border: 1px solid rgba(11, 209, 138, 0.3);
+      border-left: 4px solid #0bd18a;
+    }
+    
+    .alert-error {
+      background-color: rgba(255, 61, 113, 0.1);
+      color: #ff3d71;
+      border: 1px solid rgba(255, 61, 113, 0.3);
+      border-left: 4px solid #ff3d71;
+    }
+    
+    .loading-spinner {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+    
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-muted);
+    }
+    
+    .empty-state i {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.3;
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      backdrop-filter: blur(5px);
+    }
+    
+    .modal-content {
+      background: var(--bg-2);
+      border: 1px solid var(--stroke);
+      margin: 5% auto;
+      padding: 2rem;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      position: relative;
+      animation: modalSlideIn 0.3s ease;
+    }
+    
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    
+    .modal-title {
+      margin: 0;
+      color: var(--text);
+    }
+    
+    .close {
+      position: absolute;
+      right: 1.5rem;
+      top: 1.5rem;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--muted);
+      transition: color 0.3s ease;
+    }
+    
+    .close:hover {
+      color: var(--text);
+    }
+    
+    .error-message {
+      font-size: 0.8rem;
+      color: #ff3d71;
+      margin-top: 0.25rem;
+      display: none;
+    }
+    
+    .success-message {
+      font-size: 0.8rem;
+      color: #0bd18a;
+      margin-top: 0.25rem;
+      display: none;
+    }
+    
+    @media (max-width: 768px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .search-filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .search-input {
+        min-width: auto;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .enhanced-table {
+        font-size: 0.9rem;
+      }
+      
+      .enhanced-table th,
+      .enhanced-table td {
+        padding: 0.75rem 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div class="logo">College Project Organizer</div>
+        <ul class="nav-links">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/public/view_projects.html">Patented</a></li>
+          <li data-visible-for="admin"><a href="/admin/manage_faculty.html">Manage Faculty</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="admin-header">
+    <div class="container">
+      <h1 class="admin-title">
+        <i class="fas fa-users-cog"></i>
+        Faculty Management
+      </h1>
+      <p class="admin-subtitle">Create, manage, and monitor faculty accounts in the system</p>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Dashboard Stats -->
+    <div class="dashboard-stats">
+      <div class="admin-stat-card">
+        <h3 class="stat-number" id="total-faculty">-</h3>
+        <p class="stat-label">Total Faculty</p>
+      </div>
+      <div class="admin-stat-card">
+        <h3 class="stat-number" id="active-faculty">-</h3>
+        <p class="stat-label">Active Faculty</p>
+      </div>
+      <div class="admin-stat-card">
+        <h3 class="stat-number" id="inactive-faculty">-</h3>
+        <p class="stat-label">Inactive Faculty</p>
+      </div>
+      <div class="admin-stat-card">
+        <h3 class="stat-number" id="departments-count">-</h3>
+        <p class="stat-label">Departments</p>
+      </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <div id="alert-success" class="alert alert-success">
+      <i class="fas fa-check-circle"></i>
+      <span id="success-message"></span>
+    </div>
+    <div id="alert-error" class="alert alert-error">
+      <i class="fas fa-exclamation-circle"></i>
+      <span id="error-message"></span>
+    </div>
+
+    <!-- Add Faculty Section -->
+    <section class="enhanced-form">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-user-plus"></i>
+          Add New Faculty
+        </h2>
+      </div>
+      
+      <form id="add-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="faculty_id">
+              <i class="fas fa-id-badge"></i> Faculty ID *
+            </label>
+            <input type="text" id="faculty_id" class="form-input" required placeholder="e.g., FAC001" />
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="name">
+              <i class="fas fa-user"></i> Full Name *
+            </label>
+            <input type="text" id="name" class="form-input" required placeholder="Dr. John Doe" />
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="email">
+              <i class="fas fa-envelope"></i> Email Address *
+            </label>
+            <input type="email" id="email" class="form-input" required placeholder="john.doe@vit.edu" />
+            <small style="color: var(--muted); font-size: 0.85rem;">Must be firstname.lastname@vit.edu format</small>
+            <div class="error-message" id="email-error"></div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="department">
+              <i class="fas fa-building"></i> Department *
+            </label>
+            <select id="department" class="form-input" required>
+              <option value="">Select Department</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Electronics">Electronics & Communication</option>
+              <option value="Mechanical">Mechanical Engineering</option>
+              <option value="Civil">Civil Engineering</option>
+              <option value="Electrical">Electrical Engineering</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="phone">
+              <i class="fas fa-phone"></i> Phone Number
+            </label>
+            <input type="tel" id="phone" class="form-input" placeholder="9876543210" maxlength="10" />
+            <small style="color: var(--muted); font-size: 0.85rem;">Enter 10-digit mobile number without country code</small>
+            <div class="error-message" id="phone-error"></div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="tempPassword">
+              <i class="fas fa-lock"></i> Temporary Password
+            </label>
+            <input type="text" id="tempPassword" class="form-input" placeholder="Auto-generated if empty" />
+            <small style="color: var(--text-muted); font-size: 0.85rem;">Leave empty for auto-generated secure password</small>
+          </div>
+        </div>
+        
+        <button type="submit" class="btn-primary" id="submit-btn">
+          <i class="fas fa-plus"></i>
+          Create Faculty Account
+        </button>
+      </form>
+    </section>
+
+    <!-- Faculty List Section -->
+    <section>
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-list"></i>
+          Faculty Directory
+        </h2>
+        <button type="button" class="btn-primary" onclick="refreshFacultyList()">
+          <i class="fas fa-sync-alt"></i>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Search and Filter Bar -->
+      <div class="search-filter-bar">
+        <div class="search-input">
+          <i class="fas fa-search"></i>
+          <input type="text" id="search-faculty" placeholder="Search faculty by name, email, or department..." />
+        </div>
+        
+        <select class="filter-select" id="department-filter">
+          <option value="">All Departments</option>
+        </select>
+        
+        <select class="filter-select" id="status-filter">
+          <option value="">All Status</option>
+          <option value="active">Active Only</option>
+          <option value="inactive">Inactive Only</option>
+        </select>
+      </div>
+
+      <!-- Loading State -->
+      <div class="loading-spinner" id="loading-spinner">
+        <div class="spinner"></div>
+      </div>
+
+      <!-- Faculty Table -->
+      <div class="faculty-table-container" id="faculty-table-container">
+        <table class="enhanced-table" id="fac-table">
+          <thead>
+            <tr>
+              <th><i class="fas fa-user"></i> Name</th>
+              <th><i class="fas fa-id-badge"></i> Faculty ID</th>
+              <th><i class="fas fa-envelope"></i> Email</th>
+              <th><i class="fas fa-building"></i> Department</th>
+              <th><i class="fas fa-phone"></i> Phone</th>
+              <th><i class="fas fa-toggle-on"></i> Status</th>
+              <th><i class="fas fa-cogs"></i> Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        
+        <!-- Empty State -->
+        <div class="empty-state" id="empty-state" style="display: none;">
+          <i class="fas fa-users"></i>
+          <h3>No Faculty Found</h3>
+          <p>No faculty members match your current search criteria.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Faculty Modal -->
+  <div id="edit-modal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <div class="modal-header">
+        <h2 class="modal-title">Edit Faculty Details</h2>
+      </div>
+      <form id="edit-form">
+        <input type="hidden" id="edit-faculty-id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="edit-name">Full Name</label>
+            <input type="text" id="edit-name" class="form-input" required />
+            <div class="error-message" id="edit-name-error"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-email">Email Address</label>
+            <input type="email" id="edit-email" class="form-input" required />
+            <small style="color: var(--muted); font-size: 0.85rem;">Must be firstname.lastname@vit.edu format</small>
+            <div class="error-message" id="edit-email-error"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-department">Department</label>
+            <select id="edit-department" class="form-input" required>
+              <option value="">Select Department</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Electronics">Electronics & Communication</option>
+              <option value="Mechanical">Mechanical Engineering</option>
+              <option value="Civil">Civil Engineering</option>
+              <option value="Electrical">Electrical Engineering</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Other">Other</option>
+            </select>
+            <div class="error-message" id="edit-department-error"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-phone">Phone Number</label>
+            <input type="tel" id="edit-phone" class="form-input" maxlength="10" />
+            <small style="color: var(--muted); font-size: 0.85rem;">Enter 10-digit mobile number</small>
+            <div class="error-message" id="edit-phone-error"></div>
+          </div>
+        </div>
+        <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+          <button type="submit" class="btn-primary">
+            <i class="fas fa-save"></i>
+            Update Faculty
+          </button>
+          <button type="button" class="btn-sm btn-toggle" onclick="closeEditModal()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/auth-guard.js"></script>
+  <script src="/js/premium-ui.js"></script>
+  <script>
+    // Authentication Check
+    if (AuthGuard.getUserType() !== 'admin') {
+      AuthGuard.logout();
+    }
+    
+    const token = localStorage.getItem('token');
+    let allFaculty = [];
+    let filteredFaculty = [];
+
+    // Utility Functions
+    function showAlert(type, message) {
+      const alertElement = document.getElementById(`alert-${type}`);
+      const messageElement = document.getElementById(`${type}-message`);
+      messageElement.textContent = message;
+      alertElement.style.display = 'flex';
+      
+      setTimeout(() => {
+        alertElement.style.display = 'none';
+      }, 5000);
+    }
+
+    function showLoading(show = true) {
+      const spinner = document.getElementById('loading-spinner');
+      const tableContainer = document.getElementById('faculty-table-container');
+      
+      if (show) {
+        spinner.style.display = 'flex';
+        tableContainer.style.display = 'none';
+      } else {
+        spinner.style.display = 'none';
+        tableContainer.style.display = 'block';
+      }
+    }
+
+    function updateStats() {
+      const total = allFaculty.length;
+      const active = allFaculty.filter(f => f.isActive === true || f.is_active === 1 || f.is_active === true).length;
+      const inactive = total - active;
+      const departments = new Set(allFaculty.map(f => f.department).filter(d => d)).size;
+
+      document.getElementById('total-faculty').textContent = total;
+      document.getElementById('active-faculty').textContent = active;
+      document.getElementById('inactive-faculty').textContent = inactive;
+      document.getElementById('departments-count').textContent = departments;
+    }
+
+    function populateDepartmentFilter() {
+      const departments = [...new Set(allFaculty.map(f => f.department).filter(d => d))].sort();
+      const filter = document.getElementById('department-filter');
+      
+      // Clear existing options except "All Departments"
+      while (filter.children.length > 1) {
+        filter.removeChild(filter.lastChild);
+      }
+      
+      departments.forEach(dept => {
+        const option = document.createElement('option');
+        option.value = dept;
+        option.textContent = dept;
+        filter.appendChild(option);
+      });
+    }
+
+    function validateEmail(email) {
+      // Faculty email format: firstname.lastname@vit.edu
+      const facultyEmailRegex = /^[a-zA-Z]+\.[a-zA-Z]+@vit\.edu$/;
+      return facultyEmailRegex.test(email);
+    }
+
+    function validatePhone(phone) {
+      // 10-digit phone number
+      const phoneRegex = /^[6-9]\d{9}$/;
+      return !phone || phoneRegex.test(phone);
+    }
+
+    function clearFieldErrors() {
+      // Clear all error states
+      document.querySelectorAll('.form-input').forEach(input => {
+        input.classList.remove('error', 'success');
+      });
+      document.querySelectorAll('.error-message').forEach(msg => {
+        msg.style.display = 'none';
+      });
+    }
+
+    function showFieldError(fieldId, message) {
+      const field = document.getElementById(fieldId);
+      const errorDiv = document.getElementById(fieldId + '-error');
+      
+      field.classList.add('error');
+      if (errorDiv) {
+        errorDiv.textContent = message;
+        errorDiv.style.display = 'block';
+      }
+    }
+
+    function showFieldSuccess(fieldId) {
+      const field = document.getElementById(fieldId);
+      field.classList.remove('error');
+      field.classList.add('success');
+    }
+
+    function validateForm(formData) {
+      clearFieldErrors();
+      const errors = [];
+      let isValid = true;
+      
+      if (!formData.faculty_id.trim()) {
+        errors.push('Faculty ID is required');
+        showFieldError('faculty_id', 'Faculty ID is required');
+        isValid = false;
+      } else {
+        showFieldSuccess('faculty_id');
+      }
+
+      if (!formData.name.trim()) {
+        errors.push('Name is required');
+        showFieldError('name', 'Name is required');
+        isValid = false;
+      } else {
+        showFieldSuccess('name');
+      }
+
+      if (!formData.email.trim()) {
+        errors.push('Email is required');
+        showFieldError('email', 'Email is required');
+        isValid = false;
+      } else if (!validateEmail(formData.email)) {
+        errors.push('Email must be in format: firstname.lastname@vit.edu');
+        showFieldError('email', 'Email must be in format: firstname.lastname@vit.edu');
+        isValid = false;
+      } else {
+        showFieldSuccess('email');
+      }
+
+      if (!formData.department.trim()) {
+        errors.push('Department is required');
+        showFieldError('department', 'Department is required');
+        isValid = false;
+      } else {
+        showFieldSuccess('department');
+      }
+
+      if (formData.phone && !validatePhone(formData.phone)) {
+        errors.push('Phone number must be a valid 10-digit Indian mobile number');
+        showFieldError('phone', 'Phone number must be a valid 10-digit Indian mobile number');
+        isValid = false;
+      } else if (formData.phone) {
+        showFieldSuccess('phone');
+      }
+      
+      return { errors, isValid };
+    }
+
+    // Form Handling
+    async function createFaculty(e) {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+      
+      const formData = {
+        faculty_id: document.getElementById('faculty_id').value.trim(),
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim().toLowerCase(),
+        department: document.getElementById('department').value,
+        phone: document.getElementById('phone').value.trim(),
+        tempPassword: document.getElementById('tempPassword').value.trim() || undefined
+      };
+
+      // Validate form
+      const validation = validateForm(formData);
+      if (!validation.isValid) {
+        showAlert('error', 'Please fix the highlighted errors before submitting');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-plus"></i> Create Faculty Account';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/admin/faculty', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json', 
+            'Authorization': 'Bearer ' + token 
+          },
+          body: JSON.stringify(formData)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || data.details || 'Failed to create faculty');
+        }
+
+        showAlert('success', `Faculty created successfully: ${data?.faculty?.name || formData.name} (${data?.faculty?.email || formData.email})${data?.tempPassword ? ' • Temp Password: ' + data.tempPassword : ''}`);
+        
+        // Reset form
+        e.target.reset();
+        
+        // Refresh faculty list
+        await loadFaculty();
+        
+      } catch (error) {
+        showAlert('error', error.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-plus"></i> Create Faculty Account';
+      }
+    }
+
+    // Faculty Management
+    async function loadFaculty() {
+      try {
+        showLoading(true);
+        
+        const res = await fetch('/api/faculty');
+        if (!res.ok) {
+          throw new Error('Failed to load faculty data');
+        }
+        
+        allFaculty = await res.json();
+        filteredFaculty = [...allFaculty];
+        
+        updateStats();
+        populateDepartmentFilter();
+        renderFacultyTable();
+        
+      } catch (error) {
+        showAlert('error', 'Failed to load faculty: ' + error.message);
+        allFaculty = [];
+        filteredFaculty = [];
+        updateStats();
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function renderFacultyTable() {
+      const tbody = document.querySelector('#fac-table tbody');
+      const emptyState = document.getElementById('empty-state');
+      
+      if (filteredFaculty.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      tbody.innerHTML = '';
+      
+      filteredFaculty.forEach(faculty => {
+        const tr = document.createElement('tr');
+        
+        const isActive = faculty.isActive === true || faculty.is_active === 1 || faculty.is_active === true;
+        const statusBadge = isActive 
+          ? '<span class="status-badge status-active"><i class="fas fa-check"></i> Active</span>'
+          : '<span class="status-badge status-inactive"><i class="fas fa-times"></i> Inactive</span>';
+        
+        tr.innerHTML = `
+          <td><strong>${faculty.name || 'N/A'}</strong></td>
+          <td>${faculty.faculty_id || 'N/A'}</td>
+          <td>${faculty.email || 'N/A'}</td>
+          <td>${faculty.department || 'N/A'}</td>
+          <td>${faculty.phone || 'N/A'}</td>
+          <td>${statusBadge}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-sm btn-edit" onclick="editFaculty('${faculty._id || faculty.id}')">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+              <button class="btn-sm btn-toggle" onclick="toggleFacultyStatus('${faculty._id || faculty.id}', ${!isActive})">
+                <i class="fas fa-toggle-${isActive ? 'off' : 'on'}"></i> ${isActive ? 'Deactivate' : 'Activate'}
+              </button>
+              <button class="btn-sm btn-delete" onclick="deleteFaculty('${faculty._id || faculty.id}', '${faculty.name}')">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+            </div>
+          </td>
+        `;
+        
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Search and Filter Functions
+    function applyFilters() {
+      const searchTerm = document.getElementById('search-faculty').value.toLowerCase().trim();
+      const departmentFilter = document.getElementById('department-filter').value;
+      const statusFilter = document.getElementById('status-filter').value;
+      
+      filteredFaculty = allFaculty.filter(faculty => {
+        // Search filter
+        const matchesSearch = !searchTerm || 
+          (faculty.name && faculty.name.toLowerCase().includes(searchTerm)) ||
+          (faculty.email && faculty.email.toLowerCase().includes(searchTerm)) ||
+          (faculty.department && faculty.department.toLowerCase().includes(searchTerm)) ||
+          (faculty.faculty_id && faculty.faculty_id.toLowerCase().includes(searchTerm));
+        
+        // Department filter
+        const matchesDepartment = !departmentFilter || faculty.department === departmentFilter;
+        
+        // Status filter
+        const isActive = faculty.isActive === true || faculty.is_active === 1 || faculty.is_active === true;
+        const matchesStatus = !statusFilter || 
+          (statusFilter === 'active' && isActive) ||
+          (statusFilter === 'inactive' && !isActive);
+        
+        return matchesSearch && matchesDepartment && matchesStatus;
+      });
+      
+      renderFacultyTable();
+    }
+
+    // Faculty Actions
+    async function toggleFacultyStatus(facultyId, newStatus) {
+      try {
+        const res = await fetch(`/api/auth/admin/faculty/${facultyId}/status`, {
+          method: 'PATCH',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token 
+          },
+          body: JSON.stringify({ isActive: newStatus })
+        });
+
+        if (!res.ok) {
+          throw new Error('Failed to update faculty status');
+        }
+
+        showAlert('success', `Faculty status updated successfully`);
+        await loadFaculty();
+        
+      } catch (error) {
+        showAlert('error', 'Failed to update status: ' + error.message);
+      }
+    }
+
+    async function deleteFaculty(facultyId, facultyName) {
+      if (!confirm(`Are you sure you want to permanently delete ${facultyName}? This action cannot be undone.`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/auth/admin/faculty/${facultyId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (!res.ok) {
+          throw new Error('Failed to delete faculty');
+        }
+
+        showAlert('success', `Faculty ${facultyName} deleted successfully`);
+        await loadFaculty();
+        
+      } catch (error) {
+        showAlert('error', 'Failed to delete faculty: ' + error.message);
+      }
+    }
+
+    function editFaculty(facultyId) {
+      const faculty = allFaculty.find(f => (f._id || f.id) === facultyId);
+      if (!faculty) return;
+
+      // Populate edit form
+      document.getElementById('edit-faculty-id').value = facultyId;
+      document.getElementById('edit-name').value = faculty.name || '';
+      document.getElementById('edit-email').value = faculty.email || '';
+      document.getElementById('edit-department').value = faculty.department || '';
+      document.getElementById('edit-phone').value = faculty.phone || '';
+
+      // Show modal
+      document.getElementById('edit-modal').style.display = 'block';
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').style.display = 'none';
+    }
+
+    function validateEditForm(formData) {
+      // Clear edit form errors
+      document.querySelectorAll('#edit-modal .form-input').forEach(input => {
+        input.classList.remove('error', 'success');
+      });
+      document.querySelectorAll('#edit-modal .error-message').forEach(msg => {
+        msg.style.display = 'none';
+      });
+
+      let isValid = true;
+
+      if (!formData.name.trim()) {
+        document.getElementById('edit-name').classList.add('error');
+        document.getElementById('edit-name-error').textContent = 'Name is required';
+        document.getElementById('edit-name-error').style.display = 'block';
+        isValid = false;
+      } else {
+        document.getElementById('edit-name').classList.add('success');
+      }
+
+      if (!formData.email.trim()) {
+        document.getElementById('edit-email').classList.add('error');
+        document.getElementById('edit-email-error').textContent = 'Email is required';
+        document.getElementById('edit-email-error').style.display = 'block';
+        isValid = false;
+      } else if (!validateEmail(formData.email)) {
+        document.getElementById('edit-email').classList.add('error');
+        document.getElementById('edit-email-error').textContent = 'Email must be in format: firstname.lastname@vit.edu';
+        document.getElementById('edit-email-error').style.display = 'block';
+        isValid = false;
+      } else {
+        document.getElementById('edit-email').classList.add('success');
+      }
+
+      if (!formData.department.trim()) {
+        document.getElementById('edit-department').classList.add('error');
+        document.getElementById('edit-department-error').textContent = 'Department is required';
+        document.getElementById('edit-department-error').style.display = 'block';
+        isValid = false;
+      } else {
+        document.getElementById('edit-department').classList.add('success');
+      }
+
+      if (formData.phone && !validatePhone(formData.phone)) {
+        document.getElementById('edit-phone').classList.add('error');
+        document.getElementById('edit-phone-error').textContent = 'Phone number must be a valid 10-digit Indian mobile number';
+        document.getElementById('edit-phone-error').style.display = 'block';
+        isValid = false;
+      } else if (formData.phone) {
+        document.getElementById('edit-phone').classList.add('success');
+      }
+
+      return isValid;
+    }
+
+    async function updateFaculty(e) {
+      e.preventDefault();
+      
+      const facultyId = document.getElementById('edit-faculty-id').value;
+      const updateData = {
+        name: document.getElementById('edit-name').value.trim(),
+        email: document.getElementById('edit-email').value.trim().toLowerCase(),
+        department: document.getElementById('edit-department').value,
+        phone: document.getElementById('edit-phone').value.trim()
+      };
+
+      // Validate edit form
+      if (!validateEditForm(updateData)) {
+        showAlert('error', 'Please fix the highlighted errors before updating');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/auth/admin/faculty/${facultyId}`, {
+          method: 'PATCH',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token 
+          },
+          body: JSON.stringify(updateData)
+        });
+
+        if (!res.ok) {
+          throw new Error('Failed to update faculty');
+        }
+
+        showAlert('success', 'Faculty updated successfully');
+        closeEditModal();
+        await loadFaculty();
+        
+      } catch (error) {
+        showAlert('error', 'Failed to update faculty: ' + error.message);
+      }
+    }
+
+    function refreshFacultyList() {
+      loadFaculty();
+    }
+
+    // Real-time validation
+    function setupRealTimeValidation() {
+      const emailInput = document.getElementById('email');
+      const phoneInput = document.getElementById('phone');
+      const editEmailInput = document.getElementById('edit-email');
+      const editPhoneInput = document.getElementById('edit-phone');
+      
+      emailInput.addEventListener('blur', function() {
+        const email = this.value.trim();
+        if (email && !validateEmail(email)) {
+          showFieldError('email', 'Email must be in format: firstname.lastname@vit.edu');
+        } else if (email) {
+          showFieldSuccess('email');
+        }
+      });
+
+      phoneInput.addEventListener('input', function() {
+        // Only allow numbers
+        this.value = this.value.replace(/[^0-9]/g, '');
+        
+        const phone = this.value.trim();
+        if (phone && phone.length === 10) {
+          if (validatePhone(phone)) {
+            showFieldSuccess('phone');
+          } else {
+            showFieldError('phone', 'Phone number must start with 6, 7, 8, or 9');
+          }
+        } else if (phone && phone.length > 0 && phone.length < 10) {
+          showFieldError('phone', 'Phone number must be exactly 10 digits');
+        }
+      });
+
+      // Edit modal validation
+      editEmailInput.addEventListener('blur', function() {
+        const email = this.value.trim();
+        if (email && !validateEmail(email)) {
+          this.classList.add('error');
+          document.getElementById('edit-email-error').textContent = 'Email must be in format: firstname.lastname@vit.edu';
+          document.getElementById('edit-email-error').style.display = 'block';
+        } else if (email) {
+          this.classList.remove('error');
+          this.classList.add('success');
+          document.getElementById('edit-email-error').style.display = 'none';
+        }
+      });
+
+      editPhoneInput.addEventListener('input', function() {
+        // Only allow numbers
+        this.value = this.value.replace(/[^0-9]/g, '');
+        
+        const phone = this.value.trim();
+        if (phone && phone.length === 10) {
+          if (validatePhone(phone)) {
+            this.classList.remove('error');
+            this.classList.add('success');
+            document.getElementById('edit-phone-error').style.display = 'none';
+          } else {
+            this.classList.add('error');
+            document.getElementById('edit-phone-error').textContent = 'Phone number must start with 6, 7, 8, or 9';
+            document.getElementById('edit-phone-error').style.display = 'block';
+          }
+        } else if (phone && phone.length > 0 && phone.length < 10) {
+          this.classList.add('error');
+          document.getElementById('edit-phone-error').textContent = 'Phone number must be exactly 10 digits';
+          document.getElementById('edit-phone-error').style.display = 'block';
+        }
+      });
+    }
+
+    // Event Listeners
+    document.getElementById('add-form').addEventListener('submit', createFaculty);
+    document.getElementById('edit-form').addEventListener('submit', updateFaculty);
+    document.getElementById('search-faculty').addEventListener('input', applyFilters);
+    document.getElementById('department-filter').addEventListener('change', applyFilters);
+    document.getElementById('status-filter').addEventListener('change', applyFilters);
+
+    // Modal event listeners
+    document.querySelector('.close').addEventListener('click', closeEditModal);
+    window.addEventListener('click', (e) => {
+      const modal = document.getElementById('edit-modal');
+      if (e.target === modal) {
+        closeEditModal();
+      }
+    });
+
+    // Initialize
+    setupRealTimeValidation();
+    loadFaculty();
+  </script>
+</body>
+</html>

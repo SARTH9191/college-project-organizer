@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center mt-5">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h2>Student Registration</h2>
+                        <form id="studentRegisterForm">
+                            <div class="form-group">
+                                <label for="prn">PRN (Personal Registration Number)</label>
+                                <input type="text" class="form-control" id="prn" name="prn" required 
+                                    pattern="^1[0-9]{2}[0-9]{5}$" 
+                                    title="PRN must be 8 digits in format 1XXYYYYY (e.g., 12325001)"
+                                    placeholder="12325001"
+                                    maxlength="8">
+                                <small class="form-text text-muted">8-digit PRN: 1 + 2 year digits (24,25,26...) + 5 unique digits</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="name">Full Name</label>
+                                <input type="text" class="form-control" id="name" name="name" required pattern="^[A-Za-z ]{2,}$" title="Use letters and spaces only (min 2 characters)">
+                            </div>
+                            <div class="form-group">
+                                <label for="department">Department</label>
+                                <select class="form-control" id="department" name="department" required>
+                                    <option value="">Select Department</option>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Information Technology">Information Technology</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Mechanical">Mechanical</option>
+                                    <option value="Civil">Civil</option>
+                                    <option value="Electrical">Electrical</option>
+                                    <option value="Chemical">Chemical</option>
+                                    <option value="Biotechnology">Biotechnology</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">VIT Email</label>
+                                <input type="email" class="form-control" id="email" name="email" required 
+                                    pattern="^[a-zA-Z]+\.[a-zA-Z]+[0-9]{2,3}@vit\.edu$"
+                                    title="Use your VIT email (firstname.surname##@vit.edu or firstname.surname###@vit.edu)"
+                                    placeholder="firstname.surname##@vit.edu or firstname.surname###@vit.edu">
+                                <small class="form-text text-muted">Use your VIT email (Format: firstname.surname##@vit.edu or firstname.surname###@vit.edu)</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="password">Password</label>
+                                <input type="password" class="form-control" id="password" name="password" required minlength="8" title="Minimum 8 characters">
+                            </div>
+                            <div class="form-group">
+                                <label for="year">Year</label>
+                                <select class="form-control" id="year" name="year" required>
+                                    <option value="FY">First Year</option>
+                                    <option value="SY">Second Year</option>
+                                    <option value="TY">Third Year</option>
+                                    <option value="BTech">BTech</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="division">Division</label>
+                                <input type="text" class="form-control" id="division" name="division" required pattern="^[A-Za-z]{1,2}$" title="1-2 letters (e.g., A or B)">
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" required pattern="^[0-9]{10}$" title="Enter a 10-digit phone number">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Register</button>
+                            <a href="student.html" class="btn btn-link">Already registered? Login</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <script src="/js/auth-guard.js"></script>
+        <script src="/js/premium-ui.js"></script>
+        <script>
+        document.getElementById('studentRegisterForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Get form values
+            const formData = {
+                prn: document.getElementById('prn').value.trim(),
+                name: document.getElementById('name').value.trim(),
+                department: document.getElementById('department').value,
+                email: document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value,
+                year: document.getElementById('year').value,
+                division: document.getElementById('division').value.trim(),
+                phone: document.getElementById('phone').value.trim()
+            };
+
+            // Client-side validation
+            if (!formData.prn || !formData.name || !formData.department || !formData.email || !formData.password || !formData.year || !formData.division || !formData.phone) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // PRN validation (8 digits: 1XXYYYYY)
+            if (!/^1[0-9]{2}[0-9]{5}$/.test(formData.prn)) {
+                alert('PRN must be 8 digits in format 1XXYYYYY\nExample: 12325001 (1 + year digits 23 + unique digits 25001)');
+                return;
+            }
+
+            // Email validation (allow ## or ###)
+            const emailRegex = /^[a-zA-Z]+\.[a-zA-Z]+[0-9]{2,3}@vit\.edu$/;
+            if (!emailRegex.test(formData.email)) {
+                alert('Email must be firstname.surname##@vit.edu or firstname.surname###@vit.edu\nExample: john.doe24@vit.edu or jane.smith123@vit.edu');
+                return;
+            }
+
+            // Name letters/spaces
+            if (!/^[A-Za-z ]{2,}$/.test(formData.name)) {
+                alert('Name should have only letters and spaces (min 2 characters)');
+                return;
+            }
+
+            // Division 1-2 letters
+            if (!/^[A-Za-z]{1,2}$/.test(formData.division)) {
+                alert('Division should be 1-2 letters (e.g., A or B)');
+                return;
+            }
+
+            // Phone 10 digits
+            if (!/^[0-9]{10}$/.test(formData.phone)) {
+                alert('Phone should be a 10-digit number');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/student/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    // Ensure profile menu can render immediately after redirect
+                    localStorage.setItem('userType', 'student');
+                    localStorage.setItem('userEmail', formData.email);
+                    localStorage.setItem('userPRN', formData.prn);
+                    alert('Registration successful!');
+                    window.location.href = '/students/my_projects.html';
+                } else {
+                    alert(data.error || 'Registration failed: ' + (data.details || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Registration failed. Please try again.');
+            }
+        });
+    </script>
+</body>
+</html>

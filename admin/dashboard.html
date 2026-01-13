@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - College Project Organizer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .stat-card {
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: white;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-card.students { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .stat-card.faculty { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .stat-card.projects { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .stat-card.patented { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .stat-number { font-size: 2.5rem; font-weight: bold; }
+        .stat-label { font-size: 1rem; opacity: 0.9; }
+        .quick-action {
+            padding: 15px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px;
+            transition: all 0.2s;
+        }
+        .quick-action:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">College Project Organizer - Admin</div>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                    <li><a href="manage_faculty.html">Manage Faculty</a></li>
+                    <li><a href="/public/view_projects.html">View Projects</a></li>
+                    <li><a href="#" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container py-4">
+        <h1 class="page-title mb-4">Admin Dashboard</h1>
+        
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card students">
+                    <div class="stat-number" id="studentCount">-</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card faculty">
+                    <div class="stat-number" id="facultyCount">-</div>
+                    <div class="stat-label">Faculty Members</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card projects">
+                    <div class="stat-number" id="projectCount">-</div>
+                    <div class="stat-label">Total Projects</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card patented">
+                    <div class="stat-number" id="patentedCount">-</div>
+                    <div class="stat-label">Patented Projects</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="manage_faculty.html" class="quick-action btn btn-primary">
+                    👨‍🏫 Manage Faculty
+                </a>
+                <a href="/public/view_projects.html" class="quick-action btn btn-info">
+                    📂 View All Projects
+                </a>
+                <a href="/api/public/export" class="quick-action btn btn-success">
+                    📊 Export Projects (Excel)
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Projects -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Recent Projects</h5>
+                <a href="/public/view_projects.html" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="recentProjects">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Student</th>
+                                <th>Department</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="text-center">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 College Project Organizer | DBMS Mini Project</p>
+        </div>
+    </footer>
+
+    <script src="/js/auth-guard.js"></script>
+    <script src="/js/premium-ui.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token || localStorage.getItem('userType') !== 'admin') {
+            window.location.href = '/login/admin.html';
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userType');
+            localStorage.removeItem('userEmail');
+            window.location.href = '/login/admin.html';
+        }
+
+        function formatStatus(status) {
+            const map = {
+                'draft': '<span class="badge bg-secondary">Draft</span>',
+                'submitted': '<span class="badge bg-warning">Submitted</span>',
+                'approved': '<span class="badge bg-success">Approved</span>',
+                'needs_correction': '<span class="badge bg-danger">Needs Correction</span>',
+                'patented': '<span class="badge bg-primary">Patented</span>',
+                'public': '<span class="badge bg-info">Public</span>'
+            };
+            return map[status?.toLowerCase()] || `<span class="badge bg-secondary">${status}</span>`;
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        async function loadDashboard() {
+            try {
+                // Load statistics
+                const statsRes = await fetch('/api/insights/data');
+                if (statsRes.ok) {
+                    const stats = await statsRes.json();
+                    document.getElementById('projectCount').textContent = stats.totalProjects || 0;
+                    document.getElementById('patentedCount').textContent = 
+                        (stats.statusDistribution?.patented || 0) + (stats.statusDistribution?.Patented || 0);
+                }
+
+                // Load student count
+                const studentsRes = await fetch('/api/students', {
+                    headers: { Authorization: 'Bearer ' + token }
+                });
+                if (studentsRes.ok) {
+                    const students = await studentsRes.json();
+                    document.getElementById('studentCount').textContent = Array.isArray(students) ? students.length : 0;
+                }
+
+                // Load faculty count
+                const facultyRes = await fetch('/api/faculty');
+                if (facultyRes.ok) {
+                    const faculty = await facultyRes.json();
+                    document.getElementById('facultyCount').textContent = Array.isArray(faculty) ? faculty.length : 0;
+                }
+
+                // Load recent projects
+                const projectsRes = await fetch('/api/public/projects?limit=10');
+                if (projectsRes.ok) {
+                    const projects = await projectsRes.json();
+                    const tbody = document.querySelector('#recentProjects tbody');
+                    if (projects.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="text-center">No projects found</td></tr>';
+                    } else {
+                        tbody.innerHTML = projects.map(p => `
+                            <tr>
+                                <td>${p.title || '-'}</td>
+                                <td>${p.student_id?.name || p.student_name || '-'}</td>
+                                <td>${p.department || '-'}</td>
+                                <td>${formatStatus(p.status)}</td>
+                                <td>${formatDate(p.createdAt)}</td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (err) {
+                console.error('Error loading dashboard:', err);
+            }
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Registration</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center mt-5">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h2>Faculty Registration</h2>
+                        <form id="facultyRegisterForm">
+                            <div class="form-group">
+                                <label for="faculty_id">Faculty ID</label>
+                                <input type="text" class="form-control" id="faculty_id" name="faculty_id" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="name">Full Name</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">VIT Email</label>
+                                <input type="email" class="form-control" id="email" name="email" required 
+                                    pattern="[a-zA-Z0-9._%+-]+@vit\.edu$"
+                                    title="Please enter a valid VIT email address (firstname.lastname##@vit.edu)"
+                                    placeholder="firstname.lastname##@vit.edu">
+                                <small class="form-text text-muted">Use your VIT email (Format: firstname.lastname##@vit.edu)</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="password">Password</label>
+                                <input type="password" class="form-control" id="password" name="password" required minlength="6">
+                            </div>
+                            <div class="form-group">
+                                <label for="department">Department</label>
+                                <input type="text" class="form-control" id="department" name="department" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" required>
+                            </div>
+                            <button type="submit" class="btn btn-success">Register</button>
+                            <a href="faculty.html" class="btn btn-link">Already registered? Login</a>
+                        </form>
+                    <!DOCTYPE html>
+                    <html lang="en">
+                    <head>
+                      <meta charset="UTF-8" />
+                      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                      <title>Faculty Registration Disabled</title>
+                      <link rel="stylesheet" href="/css/style.css" />
+                    </head>
+                    <body>
+                      <main class="container" style="padding:4rem 1rem;text-align:center;max-width:720px">
+                        <h1>Faculty Self-Registration Disabled</h1>
+                        <p>Faculty accounts are created by the Administrator. Please contact your department admin to obtain credentials.</p>
+                        <div style="margin-top:1.5rem">
+                          <a class="btn" href="/login/faculty.html">Back to Faculty Login</a>
+                          <a class="btn" href="/index.html" style="margin-left:0.5rem">Home</a>
+                        </div>
+                      </main>
+                      <script src="/js/premium-ui.js"></script>
+                    </body>
+                    </html>

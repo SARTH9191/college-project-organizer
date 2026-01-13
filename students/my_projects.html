@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Projects - College Project Organizer</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">College Project Organizer</div>
+                <ul class="nav-links">
+                    <li><a href="../index.html">Home</a></li>
+                    <li data-visible-for="student"><a href="add_project.html">Add Project</a></li>
+                    <li data-visible-for="student"><a href="my_projects.html">My Projects</a></li>
+                    <li><a href="../public/view_projects.html">Public Projects</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 class="page-title">My Projects</h1>
+        
+        <div style="margin-bottom: 20px;">
+            <a href="add_project.html" class="btn">Add New Project</a>
+        </div>
+        
+        <div class="table-container">
+            <table class="data-table" id="projects-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Semester</th>
+                        <th>Year</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                        <th>Faculty Guide</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 College Project Organizer | DBMS Mini Project</p>
+        </div>
+    </footer>
+
+    <script src="/js/auth-guard.js"></script>
+    <script src="/js/profile-menu.js"></script>
+        <script src="/js/premium-ui.js"></script>
+        <script>
+            (function(){
+                const token = localStorage.getItem('token');
+                if (!token) { window.location = '/login/student.html'; return; }
+                const tbody = document.querySelector('#projects-table tbody');
+
+                function statusLabel(s){
+                    const map = {draft:'Draft', submitted:'Submitted', needs_correction:'Needs Correction', approved:'Approved', patented:'Patented', public:'Public'};
+                    return map[String(s)] || s;
+                }
+
+                async function load(){
+                    const res = await fetch('/api/projects/my',{ headers:{ Authorization: 'Bearer '+token }});
+                    const rows = await res.json();
+                    tbody.innerHTML='';
+                    rows.forEach(p=>{
+                        const tr = document.createElement('tr');
+                        const facultyName = (p.assignedFaculty && (p.assignedFaculty.name || p.assignedFaculty.email)) ? (p.assignedFaculty.name || p.assignedFaculty.email) : (p.faculty_name||'—');
+                        tr.innerHTML = `
+                            <td>${p.title||''}</td>
+                            <td>${(p.description||'').slice(0,80)}</td>
+                            <td>${p.semester||''}</td>
+                            <td>${p.year||''}</td>
+                            <td>${p.subject||''}</td>
+                            <td>${statusLabel(p.status)}</td>
+                            <td>${facultyName}</td>
+                            <td></td>
+                        `;
+                        const actions = tr.lastElementChild;
+                        const view = document.createElement('a');
+                        view.className='btn btn-sm';
+                        view.textContent='Details';
+                        view.href = `project_detail.html?id=${p._id||p.project_id}`;
+                        actions.appendChild(view);
+                        if (['draft','needs_correction'].includes(String(p.status))){
+                            const submit = document.createElement('button');
+                            submit.className='btn btn-sm btn-primary';
+                            submit.style.marginLeft='8px';
+                            submit.textContent='Submit to Faculty';
+                            submit.onclick=async()=>{
+                                const assign = (p.assignedFaculty && (p.assignedFaculty._id || p.assignedFaculty)) || (p.faculty_id||null);
+                                const r = await fetch(`/api/projects/${p._id||p.project_id}/submit`,{ method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+token }, body: JSON.stringify({ assignedFaculty: assign }) });
+                                if (!r.ok){ const d=await r.json(); alert(d.error||'Failed'); return; }
+                                alert('Submitted for review');
+                                load();
+                            };
+                            actions.appendChild(submit);
+                        }
+                        tbody.appendChild(tr);
+                    });
+                }
+                load();
+            })();
+        </script>
+</body>
+</html>

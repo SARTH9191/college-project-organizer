@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Projects - College Project Organizer</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">College Project Organizer</div>
+                <ul class="nav-links">
+                    <li><a href="../index.html">Home</a></li>
+                    <li data-visible-for="faculty"><a href="review_projects.html">Review Projects</a></li>
+                    <li data-visible-for="faculty"><a href="approved_projects.html">Approved Projects</a></li>
+                    <li><a href="../public/view_projects.html">Public Projects</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 class="page-title">Projects Under Review</h1>
+        
+        <div class="table-container">
+            <table class="data-table" id="review-projects-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Subject</th>
+                        <th>Semester</th>
+                        <th>Year</th>
+                        <th>Status</th>
+                        <th>Files</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 College Project Organizer | DBMS Mini Project</p>
+        </div>
+    </footer>
+
+    <script src="/js/auth-guard.js"></script>
+    <script src="/js/profile-menu.js"></script>
+    <script src="/js/premium-ui.js"></script>
+    <script src="../js/app.js"></script>
+        <script>
+            (function(){
+                const token = localStorage.getItem('token');
+                if (!token) { window.location = '/login/faculty.html'; return; }
+
+                const tbody = document.querySelector('#review-projects-table tbody');
+
+                function statusLabel(s){
+                    const map = {draft:'Draft', submitted:'Submitted', needs_correction:'Needs Correction', approved:'Approved', patented:'Patented', public:'Public'};
+                    return map[String(s)] || s;
+                }
+
+                function fileLink(f){
+                    const a = document.createElement('a');
+                    a.href = f.url || ('/uploads/'+(f.filename||''));
+                    a.textContent = f.originalname || f.filename || 'file';
+                    a.target = '_blank';
+                    return a;
+                }
+
+                async function load(){
+                    const res = await fetch('/api/projects/assigned', { headers: { Authorization: 'Bearer '+token }});
+                    if (!res.ok){
+                        const msg = (await res.json()).error || 'Failed to load assigned projects';
+                        alert(msg); return;
+                    }
+                    const rows = await res.json();
+                    tbody.innerHTML='';
+                    rows.forEach(p => {
+                        const tr = document.createElement('tr');
+                        // Title with red-dot if changeNotification
+                        const titleTd = document.createElement('td');
+                        const titleWrap = document.createElement('div'); titleWrap.style.display='flex'; titleWrap.style.alignItems='center';
+                        const tSpan = document.createElement('span'); tSpan.textContent = p.title || '(untitled)'; titleWrap.appendChild(tSpan);
+                        if (p.changeNotification) {
+                            const dot = document.createElement('span');
+                            dot.title = 'Student updated or added files';
+                            dot.style.width='8px'; dot.style.height='8px'; dot.style.borderRadius='50%'; dot.style.background='#ff3b3b'; dot.style.marginLeft='8px'; dot.style.display='inline-block';
+                            titleWrap.appendChild(dot);
+                        }
+                        titleTd.appendChild(titleWrap);
+
+                        const descTd = document.createElement('td'); descTd.textContent = (p.description||'').slice(0,100);
+                        const subjTd = document.createElement('td'); subjTd.textContent = p.subject || '';
+                        const semTd = document.createElement('td'); semTd.textContent = p.semester || '';
+                        const yearTd = document.createElement('td'); yearTd.textContent = p.year || '';
+                        const statusTd = document.createElement('td'); statusTd.textContent = statusLabel(p.status);
+
+                        const filesTd = document.createElement('td');
+                        if (p.files && p.files.length) {
+                            p.files.forEach(f => { filesTd.appendChild(fileLink(f)); filesTd.appendChild(document.createElement('br')); });
+                        } else {
+                            filesTd.textContent = '—';
+                        }
+
+                        const actionsTd = document.createElement('td');
+                        // Approve button
+                        const approveBtn = document.createElement('button');
+                        approveBtn.className = 'btn btn-sm'; approveBtn.textContent = 'Approve';
+                        approveBtn.onclick = async ()=>{
+                            const r = await fetch(`/api/projects/${p._id}/decision`, { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+token }, body: JSON.stringify({ decision: 'approve' }) });
+                            const d = await r.json(); if(!r.ok) return alert(d.error||'Failed');
+                            alert('Approved'); load();
+                        };
+                        actionsTd.appendChild(approveBtn);
+
+                        // Needs correction with feedback
+                        const corrBtn = document.createElement('button');
+                        corrBtn.className = 'btn btn-sm'; corrBtn.style.marginLeft='6px'; corrBtn.textContent = 'Needs Correction';
+                        corrBtn.onclick = async ()=>{
+                            const feedback = prompt('Enter feedback for the student (required):');
+                            if (!feedback) return;
+                            const r = await fetch(`/api/projects/${p._id}/decision`, { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+token }, body: JSON.stringify({ decision: 'needs_correction', feedback }) });
+                            const d = await r.json(); if(!r.ok) return alert(d.error||'Failed');
+                            alert('Sent back for correction'); load();
+                        };
+                        actionsTd.appendChild(corrBtn);
+
+                        // Proof upload + Patent
+                        const proofWrap = document.createElement('div'); proofWrap.style.marginTop='8px';
+                        const proofInput = document.createElement('input'); proofInput.type='file'; proofInput.multiple = true;
+                        const uploadBtn = document.createElement('button'); uploadBtn.className='btn btn-sm'; uploadBtn.style.marginLeft='6px'; uploadBtn.textContent='Upload Proofs';
+                        uploadBtn.onclick = async ()=>{
+                            if (!proofInput.files || !proofInput.files.length) return alert('Choose proof files first');
+                            const fd = new FormData();
+                            Array.from(proofInput.files).forEach(f => fd.append('proofs', f));
+                            const r = await fetch(`/api/projects/${p._id}/proofs`, { method:'POST', headers:{ Authorization:'Bearer '+token }, body: fd });
+                            const d = await r.json(); if(!r.ok) return alert(d.error||'Upload failed');
+                            alert('Proofs uploaded');
+                        };
+                        proofWrap.appendChild(proofInput); proofWrap.appendChild(uploadBtn);
+                        actionsTd.appendChild(proofWrap);
+
+                        const patentBtn = document.createElement('button'); patentBtn.className='btn btn-sm btn-primary'; patentBtn.style.marginTop='6px'; patentBtn.textContent='Patent';
+                        patentBtn.onclick = async ()=>{
+                            if (!confirm('Mark as Patented and show publicly? Make sure proofs are uploaded.')) return;
+                            const r = await fetch(`/api/projects/${p._id}/decision`, { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+token }, body: JSON.stringify({ decision: 'patented' }) });
+                            const d = await r.json(); if(!r.ok) return alert(d.error||'Failed to mark patented');
+                            alert('Marked as Patented and visible publicly'); load();
+                        };
+                        actionsTd.appendChild(patentBtn);
+
+                        // Publish with DOI
+                        const publishDoiBtn = document.createElement('button'); publishDoiBtn.className='btn btn-sm'; publishDoiBtn.style.marginTop='6px'; publishDoiBtn.style.marginLeft='6px'; publishDoiBtn.textContent='Publish (DOI)';
+                        publishDoiBtn.onclick = async ()=>{
+                            const doi = prompt('Paste DOI URL (e.g., https://doi.org/...)');
+                            if (!doi) return;
+                            const r = await fetch(`/api/projects/${p._id}/decision`, { method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+token }, body: JSON.stringify({ decision: 'public', doi }) });
+                            const d = await r.json(); if(!r.ok) return alert(d.error||'Failed to publish');
+                            alert('Published with DOI to Public'); load();
+                        };
+                        actionsTd.appendChild(publishDoiBtn);
+
+                        tr.appendChild(titleTd);
+                        tr.appendChild(descTd);
+                        tr.appendChild(subjTd);
+                        tr.appendChild(semTd);
+                        tr.appendChild(yearTd);
+                        tr.appendChild(statusTd);
+                        tr.appendChild(filesTd);
+                        tr.appendChild(actionsTd);
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                load();
+            })();
+        </script>
+</body>
+</html>

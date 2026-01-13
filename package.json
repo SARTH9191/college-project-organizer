@@ -1,0 +1,59 @@
+{
+  "name": "college-project-organizer",
+  "version": "1.0.0",
+  "description": "A DBMS mini-project for college project management",
+  "main": "server.js",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.2",
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "4.0",
+    "mongoose": "^8.19.1",
+    "multer": "^2.0.2",
+    "mysql2": "^3.15.2",
+    "readline-sync": "^1.4.10"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.12",
+    "cross-env": "^7.0.3",
+    "jest": "^29.7.0",
+    "mongodb-memory-server": "^10.1.4",
+    "nodemon": "^3.0.1",
+    "supertest": "^7.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "drop-atlas": "node scripts/drop_atlas_collections.js",
+    "migrate:projects": "node scripts/migrate_add_project_fields.js",
+    "test": "cross-env NODE_ENV=test jest --runInBand"
+  },
+  "keywords": [
+    "dbms",
+    "college",
+    "projects",
+    "organizer",
+    "express",
+    "mongodb",
+    "jwt",
+    "rbac",
+    "student-management",
+    "project-management"
+  ],
+  "author": "DBMS Course Project Team",
+  "license": "MIT",
+  "type": "commonjs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_USERNAME/college-project-organizer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YOUR_USERNAME/college-project-organizer/issues"
+  },
+  "homepage": "https://github.com/YOUR_USERNAME/college-project-organizer#readme"
+}

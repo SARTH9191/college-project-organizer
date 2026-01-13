@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Faculty Submissions</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header><div class="container"><nav><div class="logo">College Project Organizer</div></nav></div></header>
+<main class="container">
+  <h1>Submissions</h1>
+  <div style="margin-bottom:1rem">
+    <input id="search_q" placeholder="Search by roll, name or message">
+    <button id="search_btn">Search</button>
+  </div>
+  <table id="submissions-table">
+    <thead><tr><th>Roll</th><th>Name</th><th>Message</th><th>Files</th><th>Submitted At</th><th>Actions</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div style="margin-top:1rem">
+    <button id="prev_page">Previous</button>
+    <span id="page_info">Page 1</span>
+    <button id="next_page">Next</button>
+  </div>
+
+  <div id="reply-modal" style="display:none;border:1px solid #ccc;padding:1rem;background:#fff;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1000">
+    <h3>Reply</h3>
+    <div id="reply_for"></div>
+    <textarea id="reply_message" style="width:100%;height:80px"></textarea>
+    <div style="margin-top:0.5rem"><button id="send_reply">Send</button> <button id="close_reply">Close</button></div>
+  </div>
+</main>
+<footer><div class="container"><p>&copy; 2025 College Project Organizer</p></div></footer>
+<script src="/js/auth-guard.js"></script>
+<script src="/js/premium-ui.js"></script>
+<script src="../js/app.js"></script>
+<script>
+let page = 1, limit = 10, total = 0, q='';
+async function loadFacultySubmissions() {
+  const res = await API.getSubmissions({ page, limit, q });
+  const rows = res.rows || res;
+  total = res.total || (rows.length);
+  const table = document.getElementById('submissions-table');
+  const tbody = table.querySelector('tbody'); tbody.innerHTML = '';
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.student_roll || ''}</td><td>${r.student_name || ''}</td><td>${(r.message||'').slice(0,140)}</td>`;
+    const filesTd = document.createElement('td');
+    if (r.files && r.files.length) r.files.forEach(f => { const a=document.createElement('a'); a.href=f.url||`/uploads/${f.filename}`; a.textContent=f.originalname||f.filename; a.target='_blank'; filesTd.appendChild(a); filesTd.appendChild(document.createElement('br')); });
+    tr.appendChild(filesTd);
+    tr.insertCell(4).textContent = new Date(r.createdAt||r.created_at||Date.now()).toLocaleString();
+    const actions = document.createElement('td');
+    const replyBtn = document.createElement('button'); replyBtn.textContent='Reply'; replyBtn.onclick = ()=>openReply(r._id || r.id || r.submission_id, r);
+    actions.appendChild(replyBtn);
+    tr.appendChild(actions);
+    tbody.appendChild(tr);
+  });
+  document.getElementById('page_info').textContent = `Page ${page} - ${Math.ceil(total/limit)} pages`;
+}
+function openReply(id, row) {
+  document.getElementById('reply-modal').style.display='block';
+  document.getElementById('reply_for').textContent = `Replying to ${row.student_name || ''} (${row.student_roll || ''})`;
+  document.getElementById('send_reply').dataset.id = id;
+}
+document.getElementById('close_reply').onclick = ()=>{document.getElementById('reply-modal').style.display='none'};
+document.getElementById('send_reply').onclick = async function(){
+  const id = this.dataset.id; const message = document.getElementById('reply_message').value; if(!message) return alert('Type a reply');
+  await fetch(`/api/submissions/${id}/reply`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ from: 'Faculty', message }) });
+  document.getElementById('reply-modal').style.display='none'; document.getElementById('reply_message').value=''; loadFacultySubmissions();
+};
+
+document.getElementById('search_btn').onclick = ()=>{ q = document.getElementById('search_q').value; page =1; loadFacultySubmissions(); };
+document.getElementById('prev_page').onclick = ()=>{ if(page>1) { page--; loadFacultySubmissions(); } };
+document.getElementById('next_page').onclick = ()=>{ if(page*limit < total) { page++; loadFacultySubmissions(); } };
+
+loadFacultySubmissions();
+</script>
+</body>
+</html>

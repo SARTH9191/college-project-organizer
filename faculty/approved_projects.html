@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approved Projects - College Project Organizer</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">College Project Organizer</div>
+                <ul class="nav-links">
+                    <li><a href="../index.html">Home</a></li>
+                    <li data-visible-for="faculty"><a href="review_projects.html">Review Projects</a></li>
+                    <li data-visible-for="faculty"><a href="approved_projects.html">Approved Projects</a></li>
+                    <li><a href="../public/view_projects.html">Public Projects</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 class="page-title">Approved Projects</h1>
+        
+        <div class="table-container">
+            <table class="data-table" id="approved-projects-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Subject</th>
+                        <th>Semester</th>
+                        <th>Year</th>
+                        <th>Status</th>
+                        <th>Files</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 College Project Organizer | DBMS Mini Project</p>
+        </div>
+    </footer>
+    
+        <script src="/js/auth-guard.js"></script>
+        <script src="/js/premium-ui.js"></script>
+        <script src="/js/profile-menu.js"></script>
+        <script src="/js/api.js"></script>
+        <script src="/js/toast.js"></script>
+        <script>
+            (function(){
+                const tbody = document.querySelector('#approved-projects-table tbody');
+                function statusLabel(s){
+                    const map = {draft:'Draft', submitted:'Submitted', needs_correction:'Needs Correction', approved:'Approved', patented:'Patented', public:'Public'};
+                    return map[String(s)] || s;
+                }
+                function fileLink(f){
+                    const a = document.createElement('a');
+                    a.href = f.url || ('/uploads/'+(f.filename||''));
+                    a.textContent = f.originalname || f.filename || 'file';
+                    a.target = '_blank';
+                    return a;
+                }
+                async function load(){
+                    try {
+                        const rows = await apiJSON('/api/projects/assigned');
+                        const list = rows.filter(p => ['approved','public','patented'].includes(String(p.status)));
+                        tbody.innerHTML='';
+                        list.forEach(p => {
+                            const tr = document.createElement('tr');
+                            const titleTd = document.createElement('td'); titleTd.textContent = p.title || '(untitled)';
+                            const descTd = document.createElement('td'); descTd.textContent = (p.description||'').slice(0,100);
+                            const subjTd = document.createElement('td'); subjTd.textContent = p.subject || '';
+                            const semTd = document.createElement('td'); semTd.textContent = p.semester || '';
+                            const yearTd = document.createElement('td'); yearTd.textContent = p.year || '';
+                            const statusTd = document.createElement('td'); statusTd.textContent = statusLabel(p.status);
+                            const filesTd = document.createElement('td');
+                            if (p.files && p.files.length) p.files.forEach(f => { filesTd.appendChild(fileLink(f)); filesTd.appendChild(document.createElement('br')); });
+                            else filesTd.textContent = '—';
+
+                            const actionsTd = document.createElement('td');
+                            if (String(p.status) === 'approved') {
+                                // Allow publishing from here as well
+                                const proofInput = document.createElement('input'); proofInput.type='file'; proofInput.multiple = true;
+                                const uploadBtn = document.createElement('button'); uploadBtn.className='btn btn-sm'; uploadBtn.textContent='Upload Proofs'; uploadBtn.style.marginLeft='6px';
+                                uploadBtn.onclick = async ()=>{
+                                    if (!proofInput.files || !proofInput.files.length) return toast('Choose proof files', 'warn');
+                                    try {
+                                        const fd = new FormData(); Array.from(proofInput.files).forEach(f => fd.append('proofs', f));
+                                        await apiFetch(`/api/projects/${p._id}/proofs`, { method:'POST', body: fd });
+                                        toast('Proofs uploaded', 'success');
+                                    } catch (e) {
+                                        toast((e?.data?.error || e?.message || 'Upload failed'), 'error');
+                                    }
+                                };
+                                const patentBtn = document.createElement('button'); patentBtn.className='btn btn-sm btn-primary'; patentBtn.textContent='Patent'; patentBtn.style.marginLeft='6px';
+                                patentBtn.onclick = async ()=>{
+                                    try {
+                                        await apiJSON(`/api/projects/${p._id}/decision`, { method:'PUT', body: { decision: 'patented' } });
+                                        toast('Marked as Patented and visible publicly', 'success');
+                                        load();
+                                    } catch (e) {
+                                        toast((e?.data?.error || e?.message || 'Failed'), 'error');
+                                    }
+                                };
+                                const publishDoiBtn = document.createElement('button'); publishDoiBtn.className='btn btn-sm'; publishDoiBtn.textContent='Publish (DOI)'; publishDoiBtn.style.marginLeft='6px';
+                                publishDoiBtn.onclick = async ()=>{
+                                    const doi = prompt('Paste DOI URL (e.g., https://doi.org/...)');
+                                    if (!doi) return;
+                                    try {
+                                        await apiJSON(`/api/projects/${p._id}/decision`, { method:'PUT', body: { decision: 'public', doi } });
+                                        toast('Published with DOI to Public', 'success');
+                                        load();
+                                    } catch (e) {
+                                        toast((e?.data?.error || e?.message || 'Failed'), 'error');
+                                    }
+                                };
+                                actionsTd.appendChild(proofInput); actionsTd.appendChild(uploadBtn); actionsTd.appendChild(patentBtn); actionsTd.appendChild(publishDoiBtn);
+                            } else if (['public','patented'].includes(String(p.status))) {
+                                const view = document.createElement('a'); view.className='btn btn-sm'; view.textContent='View Public'; view.href = '../public/view_projects.html';
+                                actionsTd.appendChild(view);
+                            } else {
+                                actionsTd.textContent = '—';
+                            }
+
+                            tr.appendChild(titleTd);
+                            tr.appendChild(descTd);
+                            tr.appendChild(subjTd);
+                            tr.appendChild(semTd);
+                            tr.appendChild(yearTd);
+                            tr.appendChild(statusTd);
+                            tr.appendChild(filesTd);
+                            tr.appendChild(actionsTd);
+                            tbody.appendChild(tr);
+                        });
+                    } catch (err) {
+                        toast((err?.data?.error || err?.message || 'Failed to load'), 'error');
+                    }
+                }
+                load();
+            })();
+        </script>
+</body>
+</html>

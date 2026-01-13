@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Project Organizer - Home</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">College Project Organizer</div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="public/view_projects.html">Patented</a></li>
+                    <li><a href="public/insights.html">Insights</a></li>
+                    <li data-visible-for="student"><a href="students/add_project.html">Add Project</a></li>
+                    <li data-visible-for="student"><a href="students/my_projects.html">My Projects</a></li>
+                    <li data-visible-for="faculty"><a href="faculty/review_projects.html">Pending Approvals</a></li>
+                    <li data-visible-for="faculty"><a href="faculty/approved_projects.html">Approved Projects</a></li>
+                    <li data-visible-for="admin"><a href="admin/manage_faculty.html">Manage Faculty</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Welcome to College Project Organizer</h1>
+            <p>A comprehensive system to manage college projects from creation to patenting</p>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card draft">
+                <h3 id="draft-count">0</h3>
+                <p>Draft Projects</p>
+            </div>
+            <div class="stat-card review">
+                <h3 id="review-count">0</h3>
+                <p>Under Review</p>
+            </div>
+            <div class="stat-card approved">
+                <h3 id="approved-count">0</h3>
+                <p>Approved Projects</p>
+            </div>
+            <div class="stat-card patented">
+                <h3 id="patented-count">0</h3>
+                <p>Patented Projects</p>
+            </div>
+        </section>
+
+        <section class="quick-actions">
+            <h2 class="page-title">Quick Actions</h2>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <a data-visible-for="student" href="students/add_project.html" class="btn">Add New Project</a>
+                <a data-visible-for="student" href="students/my_projects.html" class="btn">View My Projects</a>
+                <a data-visible-for="faculty" href="faculty/review_projects.html" class="btn">Review Projects</a>
+                <a href="public/view_projects.html" class="btn">View Public Projects</a>
+            </div>
+        </section>
+
+        <section class="how-it-works">
+            <h2 class="page-title">How It Works</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                <div class="form-section">
+                    <h3>For Students</h3>
+                    <ol>
+                        <li>Create a project with details</li>
+                        <li>Add your group members</li>
+                        <li>Submit to faculty for review</li>
+                        <li>Make revisions if needed</li>
+                        <li>Get approval and work on project</li>
+                        <li>After completion, faculty can patent it</li>
+                    </ol>
+                </div>
+                <div class="form-section">
+                    <h3>For Faculty</h3>
+                    <ol>
+                        <li>Review submitted projects</li>
+                        <li>Approve or reject with feedback</li>
+                        <li>Monitor project progress</li>
+                        <li>Mark completed projects as patented</li>
+                        <li>View all projects in your department</li>
+                    </ol>
+                </div>
+                <div class="form-section">
+                    <h3>For Public</h3>
+                    <ol>
+                        <li>Browse patented projects</li>
+                        <li>View project details and code</li>
+                        <li>Get inspiration for new projects</li>
+                        <li>Avoid duplicating existing work</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 College Project Organizer | DBMS Mini Project</p>
+        </div>
+    </footer>
+
+    <script src="/js/auth-guard.js"></script>
+    <script src="/js/profile-menu.js"></script>
+    <script src="/js/premium-ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

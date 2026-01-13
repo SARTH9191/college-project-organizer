@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Project - College Project Organizer</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header>
+  <div class="container">
+    <nav>
+      <div class="logo">College Project Organizer</div>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li data-visible-for="student"><a href="add_project.html">Add Project</a></li>
+        <li data-visible-for="student"><a href="my_projects.html">My Projects</a></li>
+        <li><a href="../public/view_projects.html">Public Projects</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <h1 class="page-title">Create New Project</h1>
+  <div class="form-section">
+    <form id="project-form" onsubmit="handleProjectSubmit(event)">
+      <div class="form-grid">
+        <div class="form-group"><label for="title">Title *</label><input type="text" id="title" name="title" required></div>
+        <div class="form-group"><label for="domain">Domain *</label><input type="text" id="domain" name="domain"></div>
+        <div class="form-group"><label for="subject">Subject *</label><input type="text" id="subject" name="subject" required></div>
+      </div>
+
+  <div class="form-group"><label for="description">Description *</label><textarea id="description" name="description" required></textarea></div>
+
+  <div class="form-group"><label for="problem_statement">Problem Statement</label><textarea id="problem_statement" name="problem_statement" placeholder="Describe the core problem your project solves"></textarea></div>
+
+      <div class="form-grid">
+        <div class="form-group"><label for="semester">Semester *</label>
+          <select id="semester" name="semester" required>
+            <option value="">Select</option><option value="1">1</option><option value="2">2</option>
+            <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            <option value="6">6</option><option value="7">7</option><option value="8">8</option>
+          </select></div>
+  <div class="form-group"><label for="year">Academic Year *</label><input type="number" id="year" name="year" min="2020" max="2035" required></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group"><label for="student_year">Student Year *</label>
+          <select id="student_year" name="student_year" required>
+            <option value="">Select</option><option value="FY">FY</option><option value="SY">SY</option><option value="TY">TY</option><option value="BTech">BTech</option>
+          </select></div>
+  <div class="form-group"><label for="department">Department *</label><input id="department" name="department" required></div>
+  <div class="form-group"><label for="division">Division *</label><input id="division" name="division" required></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="faculty_email">Faculty Email (Approval Guide)</label>
+          <input type="email" id="faculty_email" name="faculty_email" placeholder="faculty.name@vit.edu">
+          <small>Enter the college email of your guiding faculty. Your project will be routed to them for approval.</small>
+        </div>
+        <div class="form-group"><label for="github_link">GitHub Link</label><input id="github_link" name="github_link"></div>
+      </div>
+
+      <div class="form-group"><label for="project_files">Project Files / Images (optional)</label>
+        <input id="project_files" name="files" type="file" multiple accept="image/*,application/pdf,video/*,.zip,.doc,.docx">
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group"><label for="group_no">Group Number</label><input type="number" id="group_no" name="group_no" min="1"></div>
+      </div>
+
+      <h3>Group Members (4–6)</h3>
+      <table id="group-members-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Dept</th><th>Div</th><th>Year</th><th>Action</th></tr></thead>
+        <tbody id="group-members-body"></tbody>
+      </table>
+      <button type="button" onclick="addGroupMemberRow()">+ Add Member</button>
+
+      <div><button type="submit" class="btn">Create Project</button></div>
+    </form>
+  </div>
+</main>
+
+<footer><div class="container"><p>&copy; 2025 College Project Organizer | DBMS Mini Project</p></div></footer>
+<script src="/js/auth-guard.js"></script>
+<script src="/js/profile-menu.js"></script>
+<script src="/js/premium-ui.js"></script>
+<script src="../js/app.js"></script>
+<script>
+function addGroupMemberRow() {
+  const tbody = document.getElementById("group-members-body");
+  if (tbody.rows.length >= 6) { alert("Max 6 members"); return; }
+  const row = tbody.insertRow();
+  row.innerHTML = `
+    <td><input name="member_name" required></td>
+    <td><input type="email" name="member_email" required></td>
+    <td><input name="member_department" required></td>
+    <td><input name="member_division" required></td>
+    <td><select name="member_year" required>
+        <option>FY</option><option>SY</option><option>TY</option><option>BTech</option>
+    </select></td>
+    <td><button type="button" onclick="this.closest('tr').remove()">Remove</button></td>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Insights - College Project Organizer</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card { padding: 1rem; }
+    .card h3 { margin-top: 0; margin-bottom: .6rem; }
+    .loading { opacity: .7; font-size: .95rem; }
+    .empty { color: var(--muted); font-size: .95rem; }
+    .fade-in { opacity: 0; transform: translateY(6px); animation: fadeInUp .35s ease forwards; }
+    @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div class="logo">College Project Organizer</div>
+        <ul class="nav-links">
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="view_projects.html">Public Projects</a></li>
+          <li><a href="insights.html">Insights</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Project Insights</h1>
+    <p class="muted">Live trends from all projects. This dashboard is public.</p>
+
+    <div class="cards">
+      <div class="card form-section fade-in">
+        <h3>Projects by Domain</h3>
+        <div class="loading" id="loading-domain">Loading…</div>
+        <div class="empty" id="empty-domain" style="display:none;">No data available yet.</div>
+        <canvas id="chart-domain" height="220"></canvas>
+      </div>
+
+      <div class="card form-section fade-in" style="animation-delay:.05s;">
+        <h3>Projects by Year of Submission</h3>
+        <div class="loading" id="loading-year">Loading…</div>
+        <div class="empty" id="empty-year" style="display:none;">No data available yet.</div>
+        <canvas id="chart-year" height="220"></canvas>
+      </div>
+
+      <div class="card form-section fade-in" style="animation-delay:.1s;">
+        <h3>Projects by Category</h3>
+        <div class="loading" id="loading-category">Loading…</div>
+        <div class="empty" id="empty-category" style="display:none;">No data available yet.</div>
+        <canvas id="chart-category" height="220"></canvas>
+      </div>
+
+      <div class="card form-section fade-in" style="animation-delay:.15s;">
+        <h3>Projects by Department</h3>
+        <div class="loading" id="loading-department">Loading…</div>
+        <div class="empty" id="empty-department" style="display:none;">No data available yet.</div>
+        <canvas id="chart-department" height="220"></canvas>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 College Project Organizer | DBMS Mini Project</p>
+    </div>
+  </footer>
+
+  <script src="/js/profile-menu.js"></script>
+  <script src="/js/premium-ui.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/toast.js"></script>
+  <script>
+    (function(){
+      const colors = {
+        bg: getComputedStyle(document.documentElement).getPropertyValue('--bg-2') || '#0f141d',
+        text: getComputedStyle(document.documentElement).getPropertyValue('--text') || '#dfe7ff',
+        accent: getComputedStyle(document.documentElement).getPropertyValue('--accent') || '#25b1ff',
+        accent2: getComputedStyle(document.documentElement).getPropertyValue('--accent-neon') || '#00eaff'
+      };
+
+      function setLoading(id, on){ const el = document.getElementById('loading-'+id); if (el) el.style.display = on ? 'block' : 'none'; }
+      function setEmpty(id, on){ const el = document.getElementById('empty-'+id); if (el) el.style.display = on ? 'block' : 'none'; }
+
+      function barChart(ctx, labels, data, horizontal=false){
+        return new Chart(ctx, {
+          type: 'bar',
+          data: { labels, datasets: [{ label: 'Count', data, backgroundColor: colors.accent, borderRadius: 8 }] },
+          options: {
+            indexAxis: horizontal ? 'y' : 'x',
+            plugins: { legend: { display: false } },
+            scales: { x: { ticks: { color: colors.text } }, y: { ticks: { color: colors.text }, beginAtZero: true } }
+          }
+        });
+      }
+      function lineChart(ctx, labels, data){
+        return new Chart(ctx, {
+          type: 'line',
+          data: { labels, datasets: [{ label: 'Count', data, borderColor: colors.accent2, backgroundColor: colors.accent2, tension: .25, fill: false }] },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: { x: { ticks: { color: colors.text } }, y: { ticks: { color: colors.text }, beginAtZero: true } }
+          }
+        });
+      }
+      function pieChart(ctx, labels, data){
+        const palette = labels.map((_,i)=>`hsl(${(i*47)%360} 80% 55% / .9)`);
+        return new Chart(ctx, {
+          type: 'pie',
+          data: { labels, datasets: [{ data, backgroundColor: palette, borderWidth: 0 }] },
+          options: { plugins: { legend: { labels: { color: colors.text } } } }
+        });
+      }
+
+      async function load(id, url, render){
+        try {
+          setLoading(id, true); setEmpty(id, false);
+          const rows = await apiJSON(url);
+          if (!rows || !rows.length) { setEmpty(id, true); return; }
+          const labels = rows.map(r=>r.label);
+          const counts = rows.map(r=>r.count);
+          const ctx = document.getElementById('chart-'+id).getContext('2d');
+          render(ctx, labels, counts);
+        } catch (e){
+          console.error('Insights load failed', id, e);
+          toast((e?.data?.error || e?.message || 'Failed to load insights'), 'error');
+          setEmpty(id, true);
+        } finally {
+          setLoading(id, false);
+        }
+      }
+
+      load('domain', '/api/insights/domain', (ctx, labels, data)=> barChart(ctx, labels, data));
+      load('year', '/api/insights/year', (ctx, labels, data)=> lineChart(ctx, labels, data));
+      load('category', '/api/insights/category', (ctx, labels, data)=> pieChart(ctx, labels, data));
+      load('department', '/api/insights/department', (ctx, labels, data)=> barChart(ctx, labels, data, true));
+    })();
+  </script>
+</body>
+</html>

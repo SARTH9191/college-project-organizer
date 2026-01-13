@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Projects - College Project Organizer</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">College Project Organizer</div>
+                <ul class="nav-links">
+                    <li><a href="../index.html">Home</a></li>
+                    <li data-visible-for="student"><a href="../students/add_project.html">Add Project</a></li>
+                    <li data-visible-for="student"><a href="../students/my_projects.html">My Projects</a></li>
+                    <li data-visible-for="faculty"><a href="../faculty/review_projects.html">Review Projects</a></li>
+                    <li data-visible-for="faculty"><a href="../faculty/approved_projects.html">Approved Projects</a></li>
+                    <li><a href="view_projects.html">Public Projects</a></li>
+                    <li><a href="insights.html">Insights</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+    <h1 class="page-title">Public Projects</h1>
+        <p>These projects are publicly visible because they are either Published (with DOI) or Patented (with proof certificate).</p>
+
+        <div class="card" style="padding:12px; margin-bottom:16px; display:flex; gap:10px; align-items:end; flex-wrap:wrap;">
+            <div>
+                <label for="filterYear">Year</label>
+                <input id="filterYear" type="number" min="2000" max="2100" placeholder="e.g., 2025" style="width:140px;">
+            </div>
+            <div>
+                <label for="filterSem">Semester</label>
+                <select id="filterSem" style="width:140px;">
+                    <option value="">Any</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                </select>
+            </div>
+            <div style="margin-left:auto; display:flex; gap:8px;">
+                <button id="downloadExcelBtn" class="btn btn-primary">Download Excel</button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="data-table" id="public-projects-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Subject</th>
+                        <th>Semester</th>
+                        <th>Year</th>
+                        <th>Faculty Guide</th>
+                        <th>GitHub Repository</th>
+                        <th>Published DOI</th>
+                        <th>Patent Proof</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 College Project Organizer | DBMS Mini Project</p>
+        </div>
+    </footer>
+
+    <script src="/js/auth-guard.js"></script>
+    <script src="/js/profile-menu.js"></script>
+    <script src="/js/premium-ui.js"></script>
+    <script src="../js/app.js"></script>
+    
+    <script>
+        // Load and display public projects
+        async function loadPublicProjects() {
+            try {
+                console.log('🌐 Loading public projects from MongoDB Priority API...');
+                
+                // Use MongoDB Priority API directly
+                const response = await fetch('/api/public/projects');
+                
+                if (!response.ok) {
+                    throw new Error(`Failed to load projects: ${response.status}`);
+                }
+                
+                const projects = await response.json();
+                console.log(`✅ Loaded ${projects.length} public projects`);
+                
+                displayProjects(projects);
+                
+            } catch (error) {
+                console.error('❌ Error loading public projects:', error);
+                
+                // Show error in table
+                const tbody = document.querySelector('#public-projects-table tbody');
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 40px; color: #dc2626;">
+                            <strong>❌ Error loading projects</strong><br>
+                            ${error.message}<br>
+                            <button onclick="loadPublicProjects()" style="margin-top: 10px;" class="btn btn-primary">Retry</button>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        function displayProjects(projects) {
+            const tbody = document.querySelector('#public-projects-table tbody');
+            
+            if (!projects || projects.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 40px; color: #6b7280;">
+                            📋 No public projects available yet
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = projects.map(project => {
+                // Get faculty info
+                const facultyInfo = project.assignedFaculty || project.faculty_id || {};
+                const facultyName = facultyInfo.name || 'Not Assigned';
+                
+                // Get student info
+                const studentInfo = project.student_id || {};
+                const studentName = studentInfo.name || 'Unknown';
+                
+                // Determine status badges  
+                const isPatented = project.status === 'Patented' || project.status === 'patented';
+                const isPublished = project.status === 'Published' || project.status === 'published';
+                
+                const statusBadge = isPatented ? 
+                    '<span style="background: #f59e0b; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">🏆 Patented</span>' :
+                    '<span style="background: #10b981; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">📢 Published</span>';
+                
+                // Check for patent certificates - look for proofFiles or certificate links
+                const hasPatentCertificate = isPatented && (
+                    (project.proofFiles && project.proofFiles.length > 0) || 
+                    project.mysql_project_id
+                );
+                
+                const certificateLink = hasPatentCertificate ? 
+                    (project.proofFiles && project.proofFiles.length > 0 ? 
+                        `<a href="${project.proofFiles[0].url || project.proofFiles[0].path}" target="_blank" style="color: #f59e0b;">📜 Patent Certificate</a>` :
+                        `<a href="/public/certificates/${project.mysql_project_id}_certificate.html" target="_blank" style="color: #f59e0b;">📜 View Certificate</a>`
+                    ) :
+                    '—';
+                
+                // Check for actual DOI link
+                const doiLink = project.doi ? 
+                    `<a href="${project.doi}" target="_blank" style="color: #10b981;">📄 View DOI</a>` :
+                    (isPublished ? 
+                        '<span style="color: #6b7280;">📄 DOI Pending</span>' :
+                        '—'
+                    );
+                
+                const githubLink = project.github_link ? 
+                    `<a href="${project.github_link}" target="_blank" style="color: #4f46e5;">🔗 GitHub</a>` :
+                    '—';
+                
+                return `
+                    <tr>
+                        <td>
+                            <strong>${project.title}</strong><br>
+                            <small style="color: #6b7280;">By: ${studentName}</small><br>
+                            ${statusBadge}
+                        </td>
+                        <td style="max-width: 300px;">
+                            <div style="max-height: 60px; overflow: hidden; text-overflow: ellipsis;">
+                                ${project.description || 'No description available'}
+                            </div>
+                        </td>
+                        <td>${project.subject || '—'}</td>
+                        <td>${project.semester || '—'}</td>
+                        <td>${project.year || '—'}</td>
+                        <td>
+                            <strong>${facultyName}</strong><br>
+                            <small style="color: #6b7280;">${facultyInfo.department || ''}</small>
+                        </td>
+                        <td>${githubLink}</td>
+                        <td>${doiLink}</td>
+                        <td>${certificateLink}</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            console.log(`✅ Displayed ${projects.length} projects in table`);
+        }
+        
+        // Load projects when page loads
+        document.addEventListener('DOMContentLoaded', loadPublicProjects);
+        
+        // Add filtering functionality
+        document.getElementById('filterYear').addEventListener('input', filterProjects);
+        document.getElementById('filterSem').addEventListener('change', filterProjects);
+        
+        function filterProjects() {
+            const year = document.getElementById('filterYear').value.trim();
+            const semester = document.getElementById('filterSem').value.trim();
+            
+            const rows = document.querySelectorAll('#public-projects-table tbody tr');
+            rows.forEach(row => {
+                if (row.cells.length <= 1) return; // Skip empty/error rows
+                
+                const projectYear = row.cells[4].textContent.trim();
+                const projectSem = row.cells[3].textContent.trim();
+                
+                let show = true;
+                
+                if (year && projectYear !== year) {
+                    show = false;
+                }
+                
+                if (semester && projectSem !== semester) {
+                    show = false;
+                }
+                
+                row.style.display = show ? '' : 'none';
+            });
+        }
+    </script>
+        <script>
+                (function(){
+                    const btn = document.getElementById('downloadExcelBtn');
+                    if (!btn) return;
+                    btn.addEventListener('click', async ()=>{
+                        try {
+                            const y = document.getElementById('filterYear').value.trim();
+                            const s = document.getElementById('filterSem').value.trim();
+                            const qs = new URLSearchParams();
+                            if (y) qs.set('year', y);
+                            if (s) qs.set('semester', s);
+                            const url = '/api/public/export' + (qs.toString() ? ('?' + qs.toString()) : '');
+                            const res = await fetch(url);
+                            if (!res.ok) {
+                                let msg = 'Failed to download';
+                                try { const d = await res.json(); if (d && d.error) msg = d.error; } catch {}
+                                alert(msg); return;
+                            }
+                            const blob = await res.blob();
+                            const a = document.createElement('a');
+                            const cd = res.headers.get('content-disposition') || '';
+                            let filename = 'public-projects.xlsx';
+                            const m = cd.match(/filename="?([^";]+)"?/i); if (m && m[1]) filename = m[1];
+                            const urlObj = URL.createObjectURL(blob);
+                            a.href = urlObj; a.download = filename; document.body.appendChild(a); a.click();
+                            setTimeout(()=>{ URL.revokeObjectURL(urlObj); a.remove(); }, 1000);
+                        } catch (err) {
+                            alert('Download failed');
+                        }
+                    });
+                })();
+        </script>
+</body>
+</html>

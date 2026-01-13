@@ -1,0 +1,134 @@
+# ============================================
+# COLLEGE PROJECT ORGANIZER - GITIGNORE
+# ============================================
+
+# ============================================
+# DEPENDENCIES
+# ============================================
+node_modules/
+package-lock.json
+yarn.lock
+
+# ============================================
+# ENVIRONMENT & SECRETS
+# ============================================
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ============================================
+# LOGS
+# ============================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ============================================
+# UPLOADS & USER DATA
+# ============================================
+uploads/
+uploads_new/
+
+# ============================================
+# BUILD OUTPUT
+# ============================================
+dist/
+build/
+.next/
+out/
+
+# ============================================
+# TESTING
+# ============================================
+coverage/
+.nyc_output/
+*.lcov
+.jest/
+
+# ============================================
+# IDE & EDITOR
+# ============================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ============================================
+# OS GENERATED
+# ============================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# ============================================
+# TEMPORARY FILES
+# ============================================
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+
+# ============================================
+# ARCHIVE FILES (don't commit zips)
+# ============================================
+*.zip
+*.rar
+*.7z
+*.tar.gz
+
+# ============================================
+# DEBUG & DEVELOPMENT SCRIPTS
+# ============================================
+# These are one-time utility scripts not needed in production
+test_*.js
+debug_*.js
+fix_*.js
+check_*.js
+cleanup_*.js
+clear_*.js
+sync_*.js
+verify_*.js
+inspect_*.js
+migrate_*.js
+add_*.js
+update_*.js
+correct_*.js
+create_*_data*.js
+assign_*.js
+display_*.js
+implement_*.js
+query_*.js
+show_*.js
+
+# ============================================
+# DOCUMENTATION CLUTTER
+# ============================================
+# Keep only README.md, PROJECT_STRUCTURE.md, API_REFERENCE.md, CONTRIBUTING.md, LICENSE
+*_COMPLETE.md
+*_STATUS.md
+*_PACK.md
+*_REPORT.md
+*_SUMMARY.md
+*_READY.md
+*_ASSIGNMENTS.md
+*_CREDENTIALS.md
+*_IMPLEMENTATION.md
+*_ARCHITECTURE.md
+*_CLEANUP.md
+
+# ============================================
+# OTHER
+# ============================================
+*.puml
+test_upload.txt

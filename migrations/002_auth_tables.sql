@@ -1,0 +1,40 @@
+-- Students table
+CREATE TABLE IF NOT EXISTS Students (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    roll_no VARCHAR(50) UNIQUE NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(100) NOT NULL,
+    department VARCHAR(100) NOT NULL,
+    year ENUM('FY', 'SY', 'TY', 'BTech') NOT NULL,
+    division VARCHAR(10) NOT NULL,
+    phone VARCHAR(20),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT chk_student_email CHECK (email REGEXP '.+@[a-zA-Z]+\.ac\.in$')
+);
+
+-- Faculty table
+CREATE TABLE IF NOT EXISTS Faculty (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    faculty_id VARCHAR(50) UNIQUE NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(100) NOT NULL,
+    department VARCHAR(100) NOT NULL,
+    phone VARCHAR(20),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT chk_faculty_email CHECK (email REGEXP '.+@[a-zA-Z]+\.ac\.in$')
+);
+
+-- Admins table
+CREATE TABLE IF NOT EXISTS Admins (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(100) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT chk_admin_email CHECK (email REGEXP '.+@[a-zA-Z]+\.ac\.in$')
+);
